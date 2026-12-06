@@ -56,11 +56,10 @@ export default function NewSightingPage() {
   const [huntDetails, setHuntDetails] = useState<HuntDetails | null>(null);
   const [loadingHunt, setLoadingHunt] = useState(false);
 
-  // Redirect if not authenticated
-  if (status === "unauthenticated") {
-    router.push("/auth/signin");
-    return null;
-  }
+  // Redirect if not authenticated (in an effect, so hook order stays stable)
+  useEffect(() => {
+    if (status === "unauthenticated") router.push("/auth/signin");
+  }, [status, router]);
 
   // Detect if mobile device
   useEffect(() => {
@@ -374,6 +373,9 @@ export default function NewSightingPage() {
       setLoading(false);
     }
   };
+
+  // Render nothing while the redirect happens. Must stay below every hook.
+  if (status === "unauthenticated") return null;
 
   if (status === "loading") {
     return (
