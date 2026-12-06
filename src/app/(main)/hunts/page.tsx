@@ -87,11 +87,10 @@ export default function HuntsPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  // Redirect if not authenticated
-  if (status === "unauthenticated") {
-    router.push("/auth/signin");
-    return null;
-  }
+  // Redirect if not authenticated (in an effect, so hook order stays stable)
+  useEffect(() => {
+    if (status === "unauthenticated") router.push("/auth/signin");
+  }, [status, router]);
 
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>("hunts");
@@ -509,6 +508,9 @@ export default function HuntsPage() {
   };
 
   const filteredHunts = getFilteredHunts();
+
+  // Render nothing while the redirect happens. Must stay below every hook.
+  if (status === "unauthenticated") return null;
 
   return (
     <div className="min-h-screen bg-[#0a0e17] pb-24">
