@@ -93,6 +93,8 @@ export async function POST(req: Request) {
       getYourGuideUrl,
       viatorUrl,
       tripAdvisorUrl,
+      klookUrl,
+      tripComUrl,
       isActive,
       displayOrder,
     } = body;
@@ -117,6 +119,8 @@ export async function POST(req: Request) {
       getYourGuideUrl,
       viatorUrl,
       tripAdvisorUrl,
+      klookUrl,
+      tripComUrl,
       directBookingUrl,
     });
 
@@ -141,6 +145,8 @@ export async function POST(req: Request) {
         getYourGuideUrl: getYourGuideUrl?.trim() || null,
         viatorUrl: viatorUrl?.trim() || null,
         tripAdvisorUrl: tripAdvisorUrl?.trim() || null,
+        klookUrl: klookUrl?.trim() || null,
+        tripComUrl: tripComUrl?.trim() || null,
         affiliateLinks: affiliateLinks as Prisma.JsonObject,
         isActive: isActive !== undefined ? isActive : true,
         displayOrder: displayOrder !== undefined ? parseInt(displayOrder) : 0,

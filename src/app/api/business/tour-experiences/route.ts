@@ -123,7 +123,7 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     // Validate required fields
-    const { name, duration, directBookingUrl, getYourGuideUrl, viatorUrl, tripAdvisorUrl } = body;
+    const { name, duration, directBookingUrl, getYourGuideUrl, viatorUrl, tripAdvisorUrl, klookUrl, tripComUrl } = body;
 
     if (!name || !duration) {
       return NextResponse.json(
@@ -173,12 +173,34 @@ export async function POST(request: Request) {
       }
     }
 
+    if (klookUrl) {
+      const validation = validateBookingUrl(klookUrl, 'klook');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid Klook URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (tripComUrl) {
+      const validation = validateBookingUrl(tripComUrl, 'tripcom');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid Trip.com URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
     // Generate affiliate links
     const affiliateLinks = generateTourAffiliateLinks({
       directBookingUrl,
       getYourGuideUrl,
       viatorUrl,
-      tripAdvisorUrl
+      tripAdvisorUrl,
+      klookUrl,
+      tripComUrl
     });
 
     // Create tour experience
@@ -202,6 +224,8 @@ export async function POST(request: Request) {
         getYourGuideUrl: getYourGuideUrl || null,
         viatorUrl: viatorUrl || null,
         tripAdvisorUrl: tripAdvisorUrl || null,
+        klookUrl: klookUrl || null,
+        tripComUrl: tripComUrl || null,
         affiliateLinks: affiliateLinks as Prisma.JsonObject,
         displayOrder: body.displayOrder || 0,
       }

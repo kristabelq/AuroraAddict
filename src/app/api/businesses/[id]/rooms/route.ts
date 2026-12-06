@@ -64,6 +64,9 @@ export async function GET(
         // Don't expose raw URLs, only check availability
         bookingComUrl: true,
         agodaUrl: true,
+        tripComUrl: true,
+        expediaUrl: true,
+        tripAdvisorUrl: true,
         directBookingUrl: true,
         // Don't expose affiliateLinks JSON directly
         viewCount: true,
@@ -92,6 +95,9 @@ export async function GET(
       bookingOptions: [
         room.bookingComUrl ? 'booking' : null,
         room.agodaUrl ? 'agoda' : null,
+        room.tripComUrl ? 'tripcom' : null,
+        room.expediaUrl ? 'expedia' : null,
+        room.tripAdvisorUrl ? 'tripadvisor' : null,
         room.directBookingUrl ? 'direct' : null,
       ].filter(Boolean) as string[]
     }));

@@ -71,6 +71,8 @@ export async function GET(
         getYourGuideUrl: true,
         viatorUrl: true,
         tripAdvisorUrl: true,
+        klookUrl: true,
+        tripComUrl: true,
         // Don't expose affiliateLinks JSON directly
         viewCount: true,
         createdAt: true,
@@ -105,6 +107,8 @@ export async function GET(
         tour.getYourGuideUrl ? 'getyourguide' : null,
         tour.viatorUrl ? 'viator' : null,
         tour.tripAdvisorUrl ? 'tripadvisor' : null,
+        tour.klookUrl ? 'klook' : null,
+        tour.tripComUrl ? 'tripcom' : null,
       ].filter(Boolean) as string[]
     }));
 

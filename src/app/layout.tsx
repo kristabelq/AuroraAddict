@@ -122,6 +122,13 @@ export default function RootLayout({
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
+        {/* Travelpayouts remarketing / verification tag (project 612638) */}
+        <Script
+          id="travelpayouts"
+          src="https://tpembars.com/NjEyNjM4.js?t=612638"
+          strategy="afterInteractive"
+          data-cmp-ab="2"
+        />
         <Script
           id="structured-data"
           type="application/ld+json"

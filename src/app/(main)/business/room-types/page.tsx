@@ -19,6 +19,9 @@ interface RoomType {
   amenities: string[];
   bookingComUrl: string | null;
   agodaUrl: string | null;
+  tripComUrl: string | null;
+  expediaUrl: string | null;
+  tripAdvisorUrl: string | null;
   directBookingUrl: string | null;
   isActive: boolean;
   displayOrder: number;
@@ -45,6 +48,9 @@ export default function RoomTypesPage() {
     coverImage: null as string | null,
     bookingComUrl: "",
     agodaUrl: "",
+    tripComUrl: "",
+    expediaUrl: "",
+    tripAdvisorUrl: "",
     directBookingUrl: "",
   });
 
@@ -145,6 +151,9 @@ export default function RoomTypesPage() {
       coverImage: room.coverImage,
       bookingComUrl: room.bookingComUrl || "",
       agodaUrl: room.agodaUrl || "",
+      tripComUrl: room.tripComUrl || "",
+      expediaUrl: room.expediaUrl || "",
+      tripAdvisorUrl: room.tripAdvisorUrl || "",
       directBookingUrl: room.directBookingUrl || "",
     });
     setShowAddModal(true);
@@ -186,6 +195,9 @@ export default function RoomTypesPage() {
       coverImage: null,
       bookingComUrl: "",
       agodaUrl: "",
+      tripComUrl: "",
+      expediaUrl: "",
+      tripAdvisorUrl: "",
       directBookingUrl: "",
     });
     setAmenityInput("");
@@ -713,6 +725,45 @@ export default function RoomTypesPage() {
                       onChange={(e) => setFormData({ ...formData, agodaUrl: e.target.value })}
                       className="w-full bg-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-aurora-green"
                       placeholder="https://www.agoda.com/..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Trip.com URL
+                    </label>
+                    <input
+                      type="url"
+                      value={formData.tripComUrl}
+                      onChange={(e) => setFormData({ ...formData, tripComUrl: e.target.value })}
+                      className="w-full bg-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-aurora-green"
+                      placeholder="https://www.trip.com/hotels/..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Expedia URL
+                    </label>
+                    <input
+                      type="url"
+                      value={formData.expediaUrl}
+                      onChange={(e) => setFormData({ ...formData, expediaUrl: e.target.value })}
+                      className="w-full bg-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-aurora-green"
+                      placeholder="https://www.expedia.com/..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      TripAdvisor URL
+                    </label>
+                    <input
+                      type="url"
+                      value={formData.tripAdvisorUrl}
+                      onChange={(e) => setFormData({ ...formData, tripAdvisorUrl: e.target.value })}
+                      className="w-full bg-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-aurora-green"
+                      placeholder="https://www.tripadvisor.com/..."
                     />
                   </div>
 

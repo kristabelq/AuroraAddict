@@ -66,7 +66,9 @@ export default function TourCard({ tour, businessId }: TourCardProps) {
       direct: 'bg-aurora-green hover:bg-aurora-green/80 text-black',
       getyourguide: 'bg-[#ff6f61] hover:bg-[#e65c50]',
       viator: 'bg-[#00aa6c] hover:bg-[#008c59]',
-      tripadvisor: 'bg-[#00af87] hover:bg-[#009670]'
+      tripadvisor: 'bg-[#00af87] hover:bg-[#009670]',
+      klook: 'bg-[#ff5b00] hover:bg-[#e65200]',   // Klook orange
+      tripcom: 'bg-[#287dfa] hover:bg-[#1e6fe0]'  // Trip.com blue
     };
     return colors[platform] || 'bg-gray-600 hover:bg-gray-700';
   };

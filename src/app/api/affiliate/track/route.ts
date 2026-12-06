@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     }
 
     // Validate platform
-    if (!['booking', 'agoda', 'direct', 'getyourguide', 'viator', 'tripadvisor'].includes(platform)) {
+    if (!['booking', 'agoda', 'direct', 'getyourguide', 'viator', 'tripadvisor', 'klook', 'tripcom', 'expedia'].includes(platform)) {
       return NextResponse.json(
         { error: 'Invalid platform' },
         { status: 400 }
@@ -76,9 +76,20 @@ export async function POST(request: Request) {
         );
       }
 
+      // Map platform names to affiliate link keys (keys are camelCase in the JSON)
+      const platformMap: Record<string, string> = {
+        'booking': 'booking',
+        'agoda': 'agoda',
+        'tripcom': 'tripCom',
+        'expedia': 'expedia',
+        'tripadvisor': 'tripAdvisor',
+        'direct': 'direct',
+      };
+      const linkKey = platformMap[platform] || platform;
+
       // Extract affiliate URL from JSON
       const links = roomType.affiliateLinks as { [key: string]: string } | null;
-      affiliateUrl = links?.[platform] || null;
+      affiliateUrl = links?.[linkKey] || null;
 
       if (!affiliateUrl) {
         return NextResponse.json(
@@ -124,6 +135,8 @@ export async function POST(request: Request) {
         'getyourguide': 'getYourGuide',
         'viator': 'viator',
         'tripadvisor': 'tripAdvisor',
+        'klook': 'klook',
+        'tripcom': 'tripCom',
         'direct': 'direct'
       };
 

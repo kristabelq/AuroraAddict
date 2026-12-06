@@ -26,6 +26,8 @@ interface TourExperience {
   getYourGuideUrl: string | null;
   viatorUrl: string | null;
   tripAdvisorUrl: string | null;
+  klookUrl: string | null;
+  tripComUrl: string | null;
   isActive: boolean;
   displayOrder: number;
   viewCount: number;
@@ -58,6 +60,8 @@ export default function ToursPage() {
     getYourGuideUrl: "",
     viatorUrl: "",
     tripAdvisorUrl: "",
+    klookUrl: "",
+    tripComUrl: "",
     isActive: true,
     displayOrder: 0,
   });
@@ -169,6 +173,8 @@ export default function ToursPage() {
       getYourGuideUrl: tour.getYourGuideUrl || "",
       viatorUrl: tour.viatorUrl || "",
       tripAdvisorUrl: tour.tripAdvisorUrl || "",
+      klookUrl: tour.klookUrl || "",
+      tripComUrl: tour.tripComUrl || "",
       isActive: tour.isActive,
       displayOrder: tour.displayOrder,
     });
@@ -218,6 +224,8 @@ export default function ToursPage() {
       getYourGuideUrl: "",
       viatorUrl: "",
       tripAdvisorUrl: "",
+      klookUrl: "",
+      tripComUrl: "",
       isActive: true,
       displayOrder: 0,
     });
@@ -966,6 +974,32 @@ export default function ToursPage() {
                       onChange={(e) => setFormData({ ...formData, tripAdvisorUrl: e.target.value })}
                       className="w-full bg-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-aurora-green"
                       placeholder="https://www.tripadvisor.com/..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Klook URL
+                    </label>
+                    <input
+                      type="url"
+                      value={formData.klookUrl}
+                      onChange={(e) => setFormData({ ...formData, klookUrl: e.target.value })}
+                      className="w-full bg-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-aurora-green"
+                      placeholder="https://www.klook.com/activity/..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Trip.com URL
+                    </label>
+                    <input
+                      type="url"
+                      value={formData.tripComUrl}
+                      onChange={(e) => setFormData({ ...formData, tripComUrl: e.target.value })}
+                      className="w-full bg-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-aurora-green"
+                      placeholder="https://www.trip.com/things-to-do/..."
                     />
                   </div>
                 </div>

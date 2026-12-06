@@ -123,7 +123,7 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     // Validate required fields
-    const { name, capacity, bookingComUrl, agodaUrl, directBookingUrl } = body;
+    const { name, capacity, bookingComUrl, agodaUrl, tripComUrl, expediaUrl, tripAdvisorUrl, directBookingUrl } = body;
 
     if (!name || !capacity) {
       return NextResponse.json(
@@ -153,6 +153,36 @@ export async function POST(request: Request) {
       }
     }
 
+    if (tripComUrl) {
+      const validation = validateBookingUrl(tripComUrl, 'tripcom');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid Trip.com URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (expediaUrl) {
+      const validation = validateBookingUrl(expediaUrl, 'expedia');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid Expedia URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (tripAdvisorUrl) {
+      const validation = validateBookingUrl(tripAdvisorUrl, 'tripadvisor');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid TripAdvisor URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
     if (directBookingUrl) {
       const validation = validateBookingUrl(directBookingUrl);
       if (!validation.isValid) {
@@ -167,6 +197,9 @@ export async function POST(request: Request) {
     const affiliateLinks = generateAffiliateLinks({
       bookingComUrl,
       agodaUrl,
+      tripComUrl,
+      expediaUrl,
+      tripAdvisorUrl,
       directBookingUrl
     });
 
@@ -184,6 +217,9 @@ export async function POST(request: Request) {
         amenities: body.amenities || [],
         bookingComUrl: bookingComUrl || null,
         agodaUrl: agodaUrl || null,
+        tripComUrl: tripComUrl || null,
+        expediaUrl: expediaUrl || null,
+        tripAdvisorUrl: tripAdvisorUrl || null,
         directBookingUrl: directBookingUrl || null,
         affiliateLinks: affiliateLinks as Prisma.JsonObject,
         displayOrder: body.displayOrder || 0,

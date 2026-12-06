@@ -49,7 +49,7 @@ export async function PUT(
     const body = await request.json();
 
     // Validate booking URLs if provided
-    const { bookingComUrl, agodaUrl, directBookingUrl } = body;
+    const { bookingComUrl, agodaUrl, tripComUrl, expediaUrl, tripAdvisorUrl, directBookingUrl } = body;
 
     if (bookingComUrl) {
       const validation = validateBookingUrl(bookingComUrl, 'booking');
@@ -71,6 +71,36 @@ export async function PUT(
       }
     }
 
+    if (tripComUrl) {
+      const validation = validateBookingUrl(tripComUrl, 'tripcom');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid Trip.com URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (expediaUrl) {
+      const validation = validateBookingUrl(expediaUrl, 'expedia');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid Expedia URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (tripAdvisorUrl) {
+      const validation = validateBookingUrl(tripAdvisorUrl, 'tripadvisor');
+      if (!validation.isValid) {
+        return NextResponse.json(
+          { error: `Invalid TripAdvisor URL: ${validation.error}` },
+          { status: 400 }
+        );
+      }
+    }
+
     if (directBookingUrl) {
       const validation = validateBookingUrl(directBookingUrl);
       if (!validation.isValid) {
@@ -85,6 +115,9 @@ export async function PUT(
     const affiliateLinks = generateAffiliateLinks({
       bookingComUrl: bookingComUrl || undefined,
       agodaUrl: agodaUrl || undefined,
+      tripComUrl: tripComUrl || undefined,
+      expediaUrl: expediaUrl || undefined,
+      tripAdvisorUrl: tripAdvisorUrl || undefined,
       directBookingUrl: directBookingUrl || undefined
     });
 
@@ -102,6 +135,9 @@ export async function PUT(
         amenities: body.amenities ?? undefined,
         bookingComUrl: bookingComUrl ?? undefined,
         agodaUrl: agodaUrl ?? undefined,
+        tripComUrl: tripComUrl ?? undefined,
+        expediaUrl: expediaUrl ?? undefined,
+        tripAdvisorUrl: tripAdvisorUrl ?? undefined,
         directBookingUrl: directBookingUrl ?? undefined,
         affiliateLinks: affiliateLinks as Prisma.JsonObject,
         displayOrder: body.displayOrder ?? undefined,

@@ -580,10 +580,13 @@ model RoomType {
   // Booking URLs (business provides, we inject affiliate params)
   bookingComUrl     String?  // Original URL from business
   agodaUrl          String?  // Original URL from business
+  tripComUrl        String?  // Trip.com hotel URL
+  expediaUrl        String?  // Expedia hotel URL
+  tripAdvisorUrl    String?  // TripAdvisor hotel URL
   directBookingUrl  String?  // Business's own booking system
 
   // Platform-controlled (businesses CANNOT edit directly)
-  // affiliateLinks JSON structure: { "booking": "...", "agoda": "...", "direct": "..." }
+  // affiliateLinks JSON: { "booking", "agoda", "tripCom", "expedia", "tripAdvisor", "direct" }
   affiliateLinks    Json?
 
   // Status
@@ -631,9 +634,11 @@ model TourExperience {
   getYourGuideUrl   String?
   viatorUrl         String?
   tripAdvisorUrl    String?
+  klookUrl          String?  // Klook activity URL
+  tripComUrl        String?  // Trip.com attractions/tours URL
 
   // Platform-controlled affiliate links
-  // affiliateLinks JSON structure: { "direct": "...", "getYourGuide": "...", "viator": "..." }
+  // affiliateLinks JSON: { "direct", "getYourGuide", "viator", "tripAdvisor", "klook", "tripCom" }
   affiliateLinks    Json?
 
   // Status

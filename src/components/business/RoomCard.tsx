@@ -60,6 +60,9 @@ export default function RoomCard({ room, businessId }: RoomCardProps) {
     const colors: Record<string, string> = {
       booking: 'bg-[#003580] hover:bg-[#002b6b]', // Booking.com blue
       agoda: 'bg-[#d32f2f] hover:bg-[#b71c1c]',   // Agoda red
+      tripcom: 'bg-[#287dfa] hover:bg-[#1e6fe0]', // Trip.com blue
+      expedia: 'bg-[#00355f] hover:bg-[#002846]', // Expedia navy
+      tripadvisor: 'bg-[#00aa6c] hover:bg-[#008f5b]', // TripAdvisor green
       direct: 'bg-aurora-green hover:bg-aurora-green/80 text-black' // Direct booking
     };
     return colors[platform] || 'bg-gray-600 hover:bg-gray-700';
