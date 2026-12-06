@@ -990,6 +990,8 @@ export default function PlanPage() {
               <input
                 type="number"
                 step="0.01"
+                min="0.01"
+                required={formData.isPaid}
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                 className="w-full bg-white/10 rounded-lg px-4 py-3 text-white"

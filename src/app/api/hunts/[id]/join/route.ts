@@ -132,7 +132,7 @@ export async function POST(
       if (isAtCapacity) {
         message = `Added to waitlist (position #${waitlistPosition})! You'll be notified if a spot opens up. This will expire on ${expirationDate.toLocaleString()}.`;
       } else if (hunt.isPaid) {
-        message = `Request sent! This is a paid private hunt ($${hunt.price}). Please pay the organizer directly and mark your payment as complete. The organizer will confirm your spot once they verify payment. This request will expire on ${expirationDate.toLocaleString()} if not approved.`;
+        message = `Request sent! This is a paid private hunt ($${hunt.price?.toFixed(2)}). Please pay the organizer directly and mark your payment as complete. The organizer will confirm your spot once they verify payment. This request will expire on ${expirationDate.toLocaleString()} if not approved.`;
       } else {
         message = `Request sent! Waiting for organizer approval. This request will expire on ${expirationDate.toLocaleString()} if not approved.`;
       }
@@ -153,7 +153,15 @@ export async function POST(
     // For paid hunts - create with "pending" status and track payment
     // Note: Platform tracks payment status but does NOT process actual payments
     // Users pay organizer directly (WhatsApp, bank transfer, etc.) and mark as paid
-    if (hunt.isPaid && hunt.price) {
+    // Gate on isPaid alone: a paid hunt must never fall through to the free path.
+    if (hunt.isPaid) {
+      if (!hunt.price || hunt.price <= 0) {
+        return NextResponse.json(
+          { error: "This paid hunt has no valid price set. Please contact the organizer." },
+          { status: 400 }
+        );
+      }
+
       const status = isAtCapacity ? "waitlisted" : "pending";
 
       // Edge Case: Calculate expiration date (7 days or 1 second before hunt starts)
@@ -199,7 +207,7 @@ export async function POST(
         price: hunt.price,
         message: isAtCapacity
           ? `Added to waitlist (position #${waitlistPosition})! You'll be notified if a spot opens up. This will expire on ${expirationDate.toLocaleString()}.`
-          : `Joined! Please pay $${hunt.price} directly to the organizer and mark your payment as complete. Your spot will be confirmed once the organizer verifies payment.`,
+          : `Joined! Please pay $${hunt.price.toFixed(2)} directly to the organizer and mark your payment as complete. Your spot will be confirmed once the organizer verifies payment.`,
       });
     }
 

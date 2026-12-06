@@ -87,6 +87,7 @@ export async function POST(
         data: {
           status: "confirmed",
           paymentStatus: "confirmed",
+          paidAt: new Date(),
         },
       }),
       // Increment user's hunt count

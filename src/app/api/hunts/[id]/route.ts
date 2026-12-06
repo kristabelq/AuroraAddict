@@ -71,6 +71,19 @@ export async function PATCH(
     const price = formData.get("price") as string | null;
     const cancellationPolicy = formData.get("cancellationPolicy") as string | null;
 
+    // Paid hunts must have a valid, positive price (otherwise the join flow
+    // would treat the hunt as free and confirm participants without payment)
+    const parsedPrice = price ? parseFloat(price) : null;
+    if (
+      isPaid &&
+      (parsedPrice === null || !Number.isFinite(parsedPrice) || parsedPrice <= 0)
+    ) {
+      return NextResponse.json(
+        { error: "Paid hunts must have a price greater than 0" },
+        { status: 400 }
+      );
+    }
+
     // Validation: hideFromPublic should only be true when isPublic is false (Private mode)
     if (hideFromPublic && isPublic) {
       return NextResponse.json(
@@ -162,7 +175,7 @@ export async function PATCH(
         isPublic,
         hideFromPublic,
         isPaid,
-        price: price ? parseFloat(price) : null,
+        price: isPaid ? parsedPrice : null,
         cancellationPolicy: cancellationPolicy || null,
         capacity: capacity ? parseInt(capacity) : null,
         allowWaitlist,

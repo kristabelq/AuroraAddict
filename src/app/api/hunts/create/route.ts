@@ -34,6 +34,19 @@ export async function POST(req: Request) {
     const price = formData.get("price") as string | null;
     const cancellationPolicy = formData.get("cancellationPolicy") as string | null;
 
+    // Paid hunts must have a valid, positive price (otherwise the join flow
+    // would treat the hunt as free and confirm participants without payment)
+    const parsedPrice = price ? parseFloat(price) : null;
+    if (
+      isPaid &&
+      (parsedPrice === null || !Number.isFinite(parsedPrice) || parsedPrice <= 0)
+    ) {
+      return NextResponse.json(
+        { error: "Paid hunts must have a price greater than 0" },
+        { status: 400 }
+      );
+    }
+
     // Edge Case: Require verified email for paid hunts
     if (isPaid) {
       const user = await prisma.user.findUnique({
@@ -129,7 +142,7 @@ export async function POST(req: Request) {
           isPublic,
           hideFromPublic,
           isPaid,
-          price: price ? parseFloat(price) : null,
+          price: isPaid ? parsedPrice : null,
           cancellationPolicy: cancellationPolicy || null,
           capacity: capacity ? parseInt(capacity) : null,
           allowWaitlist,
