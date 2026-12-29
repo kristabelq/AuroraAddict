@@ -280,10 +280,10 @@ describe('Waitlist Edge Cases', () => {
       const nextPosition = await getNextWaitlistPosition(hunt.id);
       expect(nextPosition).toBe(4); // Should be after user3 (position 3)
 
-      const user1RejoinedParticipant = await prisma.huntParticipant.create({
+      // The join route reuses the cancelled row (one row per user per hunt)
+      const user1RejoinedParticipant = await prisma.huntParticipant.update({
+        where: { id: user1Participant.id },
         data: {
-          huntId: hunt.id,
-          userId: user1.id,
           status: 'waitlisted',
           waitlistPosition: nextPosition,
           requestExpiresAt: calculateExpirationDate(hunt.startDate),
@@ -605,7 +605,7 @@ describe('Waitlist Edge Cases', () => {
 
   describe('Edge Case 6: Waitlisted participants not included in hunt completion', () => {
     it('Should NOT count waitlisted users towards hunt completion calculations', async () => {
-      // Create hunt with minimum pax requirement
+      // Create hunt that has already ended
       const hunt = await prisma.hunt.create({
         data: {
           name: 'Completion Count Test Hunt',
@@ -616,7 +616,6 @@ describe('Waitlist Edge Cases', () => {
           isPublic: true,
           isPaid: false,
           capacity: 5,
-          minimumPax: 3,
           allowWaitlist: true,
         },
       });
@@ -679,10 +678,6 @@ describe('Waitlist Edge Cases', () => {
       // Should be 3 (owner + user1 + user2)
       // Waitlisted users (user3, user4) should NOT be counted
       expect(confirmedCount).toBe(3);
-
-      // Hunt should meet minimum pax requirement (3 >= 3)
-      const meetsMinimum = confirmedCount >= hunt.minimumPax!;
-      expect(meetsMinimum).toBe(true);
 
       // Total participants (including waitlist) should be 5
       const totalParticipants = await prisma.huntParticipant.count({

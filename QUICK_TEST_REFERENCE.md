@@ -1,5 +1,10 @@
 # Quick Test Reference
 
+> **Test database:** the suites delete all users and hunts, so they ignore `DATABASE_URL`
+> and use `TEST_DATABASE_URL` (default: `aurora_addict_test` on localhost:5432).
+> Point it only at a throwaway database, and create the tables first:
+> `DATABASE_URL=$TEST_DATABASE_URL DIRECT_URL=$TEST_DATABASE_URL npx prisma db push`
+
 ## Run All Tests
 
 ```bash

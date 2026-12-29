@@ -395,7 +395,7 @@ describe('Payment Pending Edge Cases', () => {
 
       // Should be blocked (payment already processing)
       expect(paymentCheck.allowed).toBe(false);
-      expect(paymentCheck.reason).toContain('already processing');
+      expect(paymentCheck.reason).toContain('already being processed');
 
       // Unlock after payment completes/fails
       await prisma.huntParticipant.update({

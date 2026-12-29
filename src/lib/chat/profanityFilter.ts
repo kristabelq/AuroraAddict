@@ -5,24 +5,9 @@
  * Uses the 'bad-words' npm package with custom word list support
  */
 
-// Use require for bad-words (CommonJS module)
-let filter: any = null;
+import { Filter } from 'bad-words';
 
-try {
-  const FilterModule = require('bad-words');
-  const Filter = FilterModule.default || FilterModule;
-  filter = new Filter();
-} catch (error) {
-  console.warn('⚠️  bad-words module not properly loaded. Profanity filter will be disabled.');
-  // Create a mock filter for development
-  filter = {
-    isProfane: () => false,
-    clean: (text: string) => text,
-    list: [],
-    addWords: () => {},
-    removeWords: () => {},
-  };
-}
+const filter = new Filter();
 
 // Custom words to add to the filter (can be configured based on community feedback)
 const customBadWords: string[] = [

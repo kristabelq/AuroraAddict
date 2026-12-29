@@ -7,7 +7,18 @@ const config = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
-  setupFilesAfterEnv: [],
+  setupFiles: ['<rootDir>/tests/setup-database.js'],
+  // Suites share one database and clear its tables between tests
+  maxWorkers: 1,
+  // bad-words and its word list ship as ES modules, which Jest can't load as is
+  transform: {
+    '^.+\\.tsx?$': 'ts-jest',
+    'node_modules/(bad-words|badwords-list)/.+\\.js$': [
+      'ts-jest',
+      { tsconfig: { allowJs: true, module: 'commonjs', esModuleInterop: true }, diagnostics: false },
+    ],
+  },
+  transformIgnorePatterns: ['/node_modules/(?!(bad-words|badwords-list)/)'],
   testTimeout: 30000,
   verbose: true,
 };

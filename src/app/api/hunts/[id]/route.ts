@@ -85,7 +85,8 @@ export async function PATCH(
     // Edge Case: Check if settings can be changed
     const settingsChangeError = await canChangeHuntSettings(huntId, {
       isPublic,
-      isPaid,
+      // Only when it actually changes, so hunts that are already free stay editable
+      isPaid: isPaid !== existingHunt.isPaid ? isPaid : undefined,
     });
 
     if (settingsChangeError) {

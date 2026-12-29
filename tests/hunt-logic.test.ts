@@ -95,6 +95,7 @@ describe('Hunt Logic - All 24 Use Cases', () => {
           huntId: hunt.id,
           userId: user1.id,
           status: 'confirmed',
+          paymentStatus: null, // as set by the join route for free hunts
         },
       });
 
