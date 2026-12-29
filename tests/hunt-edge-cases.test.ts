@@ -148,7 +148,7 @@ describe('Hunt Logic Edge Cases', () => {
       // Add 8 confirmed participants
       for (let i = 0; i < 8; i++) {
         const user = await prisma.user.create({
-          data: { email: `user${i}@test.com` },
+          data: { email: `capacity-user${i}@test.com` },
         });
         await prisma.huntParticipant.create({
           data: {

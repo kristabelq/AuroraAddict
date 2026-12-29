@@ -83,7 +83,8 @@ export async function hasParticipantsInTransition(
 
 /**
  * Check if hunt has any confirmed payments
- * Only counts participants with status = 'confirmed' AND paymentStatus = 'completed'
+ * Counts confirmed participants whose payment was confirmed by the organizer or Stripe.
+ * paidAt alone also counts, as it is only set once a payment is confirmed.
  * Pending payments are NOT counted
  */
 export async function hasConfirmedPayments(huntId: string): Promise<boolean> {
@@ -91,10 +92,7 @@ export async function hasConfirmedPayments(huntId: string): Promise<boolean> {
     where: {
       huntId,
       status: "confirmed",
-      paymentStatus: "completed",
-      paidAt: {
-        not: null,
-      },
+      OR: [{ paymentStatus: "confirmed" }, { paidAt: { not: null } }],
     },
   });
 

@@ -26,19 +26,11 @@ const mockParticipantSession = { user: { id: "" } };
 
 describe("Payment Flow Tests", () => {
   beforeAll(async () => {
-    // Get test users
-    const organizer = await prisma.user.findUnique({
-      where: { email: "organizer@test.com" },
-    });
-    const participant = await prisma.user.findUnique({
-      where: { email: "participant1@test.com" },
-    });
-
-    if (!organizer || !participant) {
-      throw new Error(
-        "Test users not found. Run: npx ts-node prisma/seed-test-hunts.ts"
-      );
-    }
+    const [organizer, participant] = await Promise.all(
+      ["organizer@test.com", "participant1@test.com"].map((email) =>
+        prisma.user.upsert({ where: { email }, update: {}, create: { email } })
+      )
+    );
 
     organizerId = organizer.id;
     participantId = participant.id;
