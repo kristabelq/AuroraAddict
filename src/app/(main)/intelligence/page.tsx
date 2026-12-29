@@ -8,6 +8,7 @@ import TimeHeader from "@/components/TimeHeader";
 import SyncedAuroraPlayers from "@/components/forecast/SyncedAuroraPlayers";
 import { auroraLocations, calculateDistance } from "@/lib/auroraLocations";
 import { calculateAuroraVerdict, getVerdictColor, type AuroraVerdict } from "@/lib/auroraVerdictSystem";
+import { parseNoaaUtc } from "@/lib/liveKp";
 import { calculateLocationAlert, type LocationAlert, type AlertLevel } from "@/lib/alerts/locationAlerts";
 import { predictAuroraForLocation, type LocationAuroraPrediction } from "@/lib/locationAuroraPrediction";
 import { RealTimeStatusCard } from "@/components/intelligence/RealTimeStatusCard";
@@ -577,7 +578,21 @@ export default function IntelligencePage() {
     }
   };
 
+  // Null when unavailable, so callers fall back to the 3-hour Kp
+  const fetchLiveKp = async (): Promise<number | null> => {
+    try {
+      const response = await fetch("/api/space-weather/kp-live");
+      if (!response.ok) return null;
+      const { kp } = await response.json();
+      return typeof kp === "number" ? kp : null;
+    } catch (error) {
+      console.warn("Live Kp unavailable:", error);
+      return null;
+    }
+  };
+
   const fetchCurrentKp = async () => {
+    const liveKpRequest = fetchLiveKp();
     try {
       const response = await fetch("/api/space-weather/kp-index");
       if (!response.ok) {
@@ -597,7 +612,10 @@ export default function IntelligencePage() {
         .filter((row: string[]) => Array.isArray(row) && row[2] === "observed")
         .pop();
 
-      if (latestObserved) {
+      const liveKp = await liveKpRequest;
+      if (liveKp !== null) {
+        setCurrentKp(liveKp.toFixed(2));
+      } else if (latestObserved) {
         setCurrentKp(latestObserved[1]);
       }
 
@@ -620,6 +638,8 @@ export default function IntelligencePage() {
       setLoadingKp(false);
     } catch (error) {
       console.error("Error fetching KP data:", error);
+      const liveKp = await liveKpRequest;
+      if (liveKp !== null) setCurrentKp(liveKp.toFixed(2));
       setLoadingKp(false);
     }
   };
@@ -4357,13 +4377,18 @@ export default function IntelligencePage() {
                     const speed = solarWindSpeed || 0;
                     const density = solarWindDensity || 0;
 
+                    // Ignore auroral power readings over 2 hours old
+                    const powerIsCurrent = hemispherePower !== null &&
+                      Date.now() - parseNoaaUtc(hemispherePower.timestamp) < 2 * 60 * 60 * 1000;
+
                     // Calculate comprehensive verdict using physics-based system
                     const verdict: AuroraVerdict = calculateAuroraVerdict(
                       kp,
                       bz,
                       currentBt || 0,
                       speed,
-                      density
+                      density,
+                      { hemisphericPower: powerIsCurrent ? hemispherePower.north : undefined }
                     );
 
                     // Get colors based on verdict category
@@ -4731,7 +4756,7 @@ export default function IntelligencePage() {
                           <div className="flex justify-between items-center">
                             <span className="text-xs text-gray-400">Bz Trend</span>
                             {bzHistory ? (
-                              <span className={`text-sm font-bold capitalize ${
+                              <span className={`text-sm font-bold ${
                                 // Positive Bz = no aurora, always red
                                 bz >= 0 ? 'text-red-400' :
                                 // Negative & strengthening (more negative) = great
@@ -4741,7 +4766,10 @@ export default function IntelligencePage() {
                                 // Negative but weakening (toward 0) = fading
                                 'text-yellow-400'
                               }`}>
-                                {bz >= 0 ? 'positive' : bzHistory.bzTrend}
+                                {bz >= 0 ? 'Positive' :
+                                 bzHistory.bzTrend === 'strengthening' ? 'Strengthening' :
+                                 bzHistory.bzTrend === 'stable' ? 'Stable' :
+                                 verdict.intensityScore > 10 ? 'Easing, aurora may continue' : 'Easing'}
                               </span>
                             ) : (
                               <span className="text-xs text-gray-500">Loading...</span>
@@ -6410,7 +6438,7 @@ export default function IntelligencePage() {
                                '#eab308'
                       }}
                     >
-                      {(currentBz ?? 0) >= 0 ? 'Positive' : bzHistory.bzTrend}
+                      {(currentBz ?? 0) >= 0 ? 'Positive' : bzHistory.bzTrend === 'weakening' ? 'Easing' : bzHistory.bzTrend}
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
                       {bzHistory.minutesSouth}min south

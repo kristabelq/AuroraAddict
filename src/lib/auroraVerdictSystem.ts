@@ -26,7 +26,25 @@ export interface EnhancedInputs {
   imfBy?: number; // IMF By component for Newell coupling
   magnetometerDeltaB?: number; // Ground magnetometer reading in nT
   substormPhase?: "quiet" | "growth" | "onset" | "expansion" | "recovery";
+  hemisphericPower?: number; // Current auroral power for the hemisphere, in GW
 }
+
+// NOAA describes aurora as readily observable at high latitudes above ~50 GW.
+const HIGH_HEMISPHERIC_POWER_GW = 50;
+
+// Same values as the table's lowest "MINOR AURORA" rows.
+const HIGH_POWER_FLOOR: Partial<AuroraPermutation> = {
+  probability: 30,
+  auroraType: "Minor",
+  auroraColors: "Green, possibly yellow-green",
+  auroraStructure: "Faint arcs, slow movement",
+  latitudeReach: "60-65°",
+  durationHours: "1-2",
+  verdictCategory: "🔵 MINOR AURORA",
+  likelihood: "Possible (30-50%)",
+  alertLevel: "MONITOR: Weak Activity",
+  viewingTip: "Stay alert - conditions may improve",
+};
 
 export interface AuroraVerdict {
   // Aurora Physical Properties
@@ -213,7 +231,16 @@ export function calculateAuroraVerdict(
   const densityLevel = classifyDensity(density);
 
   // STEP 2: Look up the permutation from the pre-calculated table
-  const permutation = lookupPermutation(kpLevel, bzLevel, btLevel, speedLevel, densityLevel);
+  let permutation = lookupPermutation(kpLevel, bzLevel, btLevel, speedLevel, densityLevel);
+
+  // High auroral power means aurora is already happening, even if Kp hasn't caught up
+  if (
+    permutation &&
+    (enhanced?.hemisphericPower ?? 0) >= HIGH_HEMISPHERIC_POWER_GW &&
+    permutation.probability < 30
+  ) {
+    permutation = { ...permutation, ...HIGH_POWER_FLOOR };
+  }
 
   // STEP 3: Calculate Auroral Oval Position using Geomagnetic Coordinates
   const ovalPosition = getAuroralOvalLatitude(effectiveKp);

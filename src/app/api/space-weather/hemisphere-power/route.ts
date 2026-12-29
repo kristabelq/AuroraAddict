@@ -8,7 +8,9 @@ export async function GET() {
         headers: {
           "Accept": "text/plain",
         },
-        next: { revalidate: 300 }, // Cache for 5 minutes
+        // Not the fetch cache: it serves expired data to the first visitor after a quiet spell
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
       }
     );
 
@@ -42,7 +44,7 @@ export async function GET() {
         northGW: parseFloat(parts[2]),
         southGW: parseFloat(parts[3]),
         rawText: text
-      });
+      }, { headers: { "Cache-Control": "public, max-age=0, s-maxage=300" } });
     }
 
     return NextResponse.json({ rawText: text });
