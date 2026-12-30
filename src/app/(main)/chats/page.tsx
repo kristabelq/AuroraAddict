@@ -115,11 +115,10 @@ export default function ChatsPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  // Redirect if not authenticated
-  if (status === "unauthenticated") {
-    router.push("/auth/signin");
-    return null;
-  }
+  // Redirect if not authenticated (in an effect, so hook order stays stable)
+  useEffect(() => {
+    if (status === "unauthenticated") router.push("/auth/signin");
+  }, [status, router]);
 
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
@@ -483,6 +482,9 @@ export default function ChatsPage() {
   const filteredMyChats = getFilteredMyChats();
 
   // Loading animation
+  // Render nothing while the redirect happens. Must stay below every hook.
+  if (status === "unauthenticated") return null;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0a0e17] pb-24">
